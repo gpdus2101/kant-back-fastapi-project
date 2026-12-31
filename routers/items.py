@@ -29,3 +29,27 @@ def read_item(item_id: int) -> Item:
     # return Item(id=item_id, name="기계식 키보드")
 
     return prod_items[item_id]
+
+# ====================================
+# 상품 목록 조회 (GET)
+# ====================================
+@router.get("", summary="상품 목록 조회")
+def read_items() -> list[Item]:
+    items = list(prod_items.values())
+    # TODO : DB Query 조회
+    return items
+
+# ====================================
+# 상품 등록 (POST)
+# ====================================
+# prefix="/items"
+# http://localhost:8000/items
+# POST는 파라미터로 보내지 않음
+@router.post("", summary="상품 등록", status_code=201)
+def create_item(item: Item) -> Item:
+    if item.id in prod_items:
+        raise HTTPException(status_code=400, detail="이미 등록된 상품입니다.")
+
+    # 딕셔너리[키] = 값 (키가 이미 있으면 수정, 없으면 추가) - Subscription 문법
+    prod_items[item.id] = item
+    return item
